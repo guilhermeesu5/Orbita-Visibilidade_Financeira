@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Órbita · Painel de gastos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <aside class="lateral" id="lateral">
+    <div class="lateral__cabecalho">
+      <a class="lateral__marca" href="#"><span class="lateral__logo"></span>Órbita</a>
+      <button class="lateral__fechar" id="fechar-lateral" aria-label="Fechar contas">×</button>
+    </div>
+
+    <p class="lateral__titulo">Contas conectadas</p>
+    <ul class="lateral__contas" id="lista-contas"></ul>
+    <div class="menu" id="menu-conta" role="menu">
+      <button class="menu__opcao" role="menuitem" data-acao="editar">✎ Editar conta</button>
+      <button class="menu__opcao" role="menuitem" data-acao="alternar"><span id="menu-alternar">Deixar fora das contas</span></button>
+    </div>
+    <button class="botao botao--fantasma" data-nova-conta>+ Adicionar conta</button>
+
+    <div class="lateral__meta">
+      <div class="lateral__meta-topo">
+        <p class="lateral__titulo">Meta do mês</p>
+        <button class="lateral__editar" id="editar-meta" aria-label="Editar meta do mês">✎ Editar</button>
+      </div>
+      <p class="lateral__meta-periodo" id="meta-periodo"></p>
+      <p class="lateral__meta-valor"><span id="meta-gasto">R$ 0</span> de <span id="meta-limite">R$ 6.000</span><input class="lateral__meta-campo" id="meta-campo" type="number" min="0" step="100" aria-label="Valor da meta do mês" hidden></p>
+      <div class="barra"><span class="barra__preenchimento" id="meta-barra"></span></div>
+      <p class="lateral__meta-dica" id="meta-dica"></p>
+    </div>
+    <button class="lateral__apagar" id="apagar-dados">Apagar dados salvos</button>
+  </aside>
+
+  <div class="fundo-lateral" id="fundo-lateral"></div>
+
+  <main class="painel">
+    <div class="barra-movel">
+      <a class="lateral__marca" href="#"><span class="lateral__logo"></span>Órbita</a>
+      <button class="barra-movel__menu" id="abrir-lateral" aria-controls="lateral" aria-expanded="false">
+        <span class="barra-movel__icone" aria-hidden="true"></span>Contas e meta
+      </button>
+    </div>
+
+    <header class="topo">
+      <div>
+        <p class="topo__sobrescrito" id="topo-data"></p>
+        <h1 class="topo__titulo">Para onde foi o seu dinheiro</h1>
+      </div>
+      <div class="topo__acoes">
+        <div class="segmentado" role="tablist" aria-label="Período">
+          <button class="segmentado__opcao" data-periodo="7">7 dias</button>
+          <button class="segmentado__opcao segmentado__opcao--ativa" data-periodo="30">30 dias</button>
+          <button class="segmentado__opcao" data-periodo="90">90 dias</button>
+        </div>
+        <button class="botao botao--fantasma" id="abrir-conversor">⇄ Converter documento</button>
+        <button class="botao botao--primario" data-nova-conta>Importar extrato</button>
+      </div>
+    </header>
+
+    <!-- Estado vazio: aparece até o primeiro lançamento -->
+    <section class="boas-vindas">
+      <span class="boas-vindas__orbita" aria-hidden="true"></span>
+      <p class="rotulo">Bem-vindo ao Órbita</p>
+      <h2 class="boas-vindas__titulo">Descubra para onde vai o seu dinheiro</h2>
+      <p class="boas-vindas__texto">Adicione a fatura do cartão ou o extrato do banco. Se preferir não enviar documentos, preencha só a renda e os principais gastos.</p>
+      <ol class="boas-vindas__passos">
+        <li><strong>1</strong> Envie um PDF, XLSX ou CSV</li>
+        <li><strong>2</strong> Ou lance os valores à mão</li>
+        <li><strong>3</strong> Veja os insights na hora</li>
+      </ol>
+      <button class="botao botao--primario" data-nova-conta>+ Adicionar primeira conta</button>
+      <p class="boas-vindas__nota" id="nota-dados"></p>
+    </section>
+
+    <!-- Herói: saldo do período + veredito -->
+    <section class="heroi revelar">
+      <div class="heroi__principal">
+        <p class="rotulo"><span id="heroi-rotulo">Sobrou no período</span> · <span class="heroi__periodo" id="heroi-periodo"></span></p>
+        <p class="heroi__valor" id="kpi-sobra">R$ 0</p>
+        <p class="heroi__veredito" id="heroi-veredito"></p>
+      </div>
+      <dl class="heroi__metricas">
+        <div class="metrica"><dt class="rotulo">Entradas</dt><dd class="metrica__valor metrica__valor--positivo" id="kpi-entradas">R$ 0</dd></div>
+        <div class="metrica"><dt class="rotulo">Saídas</dt><dd class="metrica__valor" id="kpi-saidas">R$ 0</dd></div>
+        <div class="metrica"><dt class="rotulo">Taxa de poupança</dt><dd class="metrica__valor" id="kpi-poupanca">0%</dd></div>
+        <div class="metrica"><dt class="rotulo">Gasto médio / dia</dt><dd class="metrica__valor" id="kpi-diario">R$ 0</dd></div>
+      </dl>
+    </section>
+
+    <div class="grade">
+      <!-- Categorias -->
+      <section class="cartao cartao--largo revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Onde você mais gasta</h2>
+          <span class="selo">vs. período anterior</span>
+        </header>
+        <div class="categorias">
+          <svg class="rosca" viewBox="0 0 120 120" id="rosca" role="img" aria-label="Gastos por categoria"></svg>
+          <ul class="categorias__lista" id="lista-categorias"></ul>
+        </div>
+      </section>
+
+      <!-- Insights -->
+      <section class="cartao cartao--destaque revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">O que fazer agora</h2>
+          <span class="selo selo--vivo" id="insights-contagem"></span>
+        </header>
+        <ol class="insights" id="lista-insights"></ol>
+      </section>
+
+      <!-- Mapa de calor -->
+      <section class="cartao revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Seus dias mais caros</h2>
+          <span class="selo">sem contas fixas</span>
+        </header>
+        <div class="calor" id="mapa-calor"></div>
+        <div class="dica" id="dica-calor" role="tooltip"></div>
+        <p class="cartao__nota" id="calor-nota"></p>
+      </section>
+
+      <!-- Regra 50/30/20 -->
+      <section class="cartao revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Regra 50 · 30 · 20</h2>
+        </header>
+        <ul class="regra" id="regra"></ul>
+      </section>
+
+      <!-- Vazamentos -->
+      <section class="cartao revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Vazamentos silenciosos</h2>
+        </header>
+        <p class="vazamento__total"><span id="vazamento-total">R$ 0</span><small>/ano</small></p>
+        <ul class="vazamentos" id="lista-vazamentos"></ul>
+      </section>
+
+      <!-- Tendência -->
+      <section class="cartao cartao--largo revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Entradas e saídas · 6 meses</h2>
+          <span class="legenda"><i class="legenda__ponto legenda__ponto--entrada"></i>Entradas <i class="legenda__ponto"></i>Saídas</span>
+        </header>
+        <div class="tendencia" id="tendencia"></div>
+      </section>
+
+      <!-- Estabelecimentos -->
+      <section class="cartao revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Quem mais recebe de você</h2>
+        </header>
+        <ol class="ranking" id="ranking"></ol>
+      </section>
+
+      <!-- Transações -->
+      <section class="cartao cartao--total revelar">
+        <header class="cartao__cabecalho">
+          <h2 class="cartao__titulo">Movimentações</h2>
+          <input class="campo" type="search" id="busca" placeholder="Buscar estabelecimento ou categoria" aria-label="Buscar movimentações">
+        </header>
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Descrição</th><th class="tabela__opcional">Categoria</th><th class="tabela__opcional">Conta</th><th class="tabela__valor">Valor</th></tr></thead>
+          <tbody id="tabela-corpo"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal de edição de conta -->
+  <dialog class="modal modal--largo" id="modal-editar">
+    <form class="modal__conteudo" method="dialog" id="form-editar">
+      <header class="previa">
+        <span class="previa__cor" id="previa-cor"></span>
+        <div>
+          <h2 class="modal__titulo" id="previa-nome">Conta</h2>
+          <p class="previa__tipo" id="previa-tipo"></p>
+        </div>
+      </header>
+
+      <div class="escolha">
+        <p class="escolha__titulo">O que você quer adicionar?</p>
+        <div class="escolha__opcoes">
+          <button type="button" class="escolha__opcao" data-escolher-tipo="Cartão de crédito">
+            <svg class="escolha__icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg>
+            <strong class="escolha__nome">Fatura do cartão</strong>
+            <span class="escolha__texto">Compras no crédito, parcelas e assinaturas</span>
+          </button>
+          <button type="button" class="escolha__opcao" data-escolher-tipo="Conta corrente">
+            <svg class="escolha__icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>
+            <strong class="escolha__nome">Extrato do banco</strong>
+            <span class="escolha__texto">Salário, Pix, boletos e débitos da conta</span>
+          </button>
+        </div>
+      </div>
+
+      <fieldset class="grupo">
+        <legend class="rotulo">Dados da conta</legend>
+        <label class="grupo__campo">
+          <span class="grupo__rotulo">Nome</span>
+          <input class="campo" name="nome" placeholder="Ex.: Nubank" required>
+        </label>
+        <div class="grupo__linha">
+          <label class="grupo__campo">
+            <span class="grupo__rotulo">Tipo</span>
+            <select class="campo" name="tipo">
+              <option>Cartão de crédito</option>
+              <option>Conta corrente</option>
+            </select>
+          </label>
+          <div class="grupo__campo">
+            <span class="grupo__rotulo">Cor</span>
+            <div class="amostras" id="cores-conta" role="radiogroup" aria-label="Cor da conta"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend class="rotulo">Movimentações</legend>
+        <div class="abas" role="tablist">
+          <button type="button" class="abas__opcao" role="tab" data-aba="documento">Enviar documento</button>
+          <button type="button" class="abas__opcao" role="tab" data-aba="manual">Preencher sem documento</button>
+        </div>
+
+        <div class="painel-aba" data-painel="documento" role="tabpanel">
+          <label class="soltar" id="editar-area-soltar">
+            <input type="file" accept=".csv,.txt,.xlsx,.xls,.pdf" id="editar-arquivo" hidden>
+            <span class="soltar__icone">↥</span>
+            <span id="editar-soltar-texto">Arraste a fatura ou o extrato aqui</span>
+            <small class="soltar__dica">PDF, XLSX ou CSV com data, descrição e valor · lido só no seu navegador</small>
+          </label>
+        </div>
+
+        <div class="painel-aba" data-painel="manual" role="tabpanel" hidden>
+          <p class="painel-aba__texto">Prefere não enviar documentos? Informe só o essencial: renda, contas fixas e gastos do dia a dia já alimentam os insights.</p>
+          <div class="lancamento">
+            <input class="campo lancamento__descricao" name="descricao" placeholder="Descrição (ex.: Salário, Aluguel)" aria-label="Descrição">
+            <select class="campo" name="categoria" aria-label="Categoria">
+              <option value="renda">Renda</option>
+              <option value="moradia">Moradia</option>
+              <option value="mercado">Mercado</option>
+              <option value="transporte">Transporte</option>
+              <option value="saude">Saúde</option>
+              <option value="restaurante">Restaurantes</option>
+              <option value="delivery">Delivery</option>
+              <option value="assinaturas">Assinaturas</option>
+              <option value="lazer">Lazer</option>
+              <option value="pets">Pets</option>
+              <option value="vestuario">Vestuário</option>
+              <option value="viagens">Viagens</option>
+              <option value="compras">Compras</option>
+            </select>
+            <input class="campo" name="valor" type="number" min="0" step="0.01" placeholder="R$ 0,00" aria-label="Valor">
+            <input class="campo" name="data" type="date" aria-label="Data">
+            <button type="button" class="botao botao--fantasma lancamento__botao" id="adicionar-lancamento">+ Adicionar lançamento</button>
+          </div>
+          <ul class="pendentes" id="lista-pendentes"></ul>
+        </div>
+      </fieldset>
+
+      <div class="modal__acoes">
+        <button class="botao botao--fantasma" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="botao botao--primario" value="salvar" id="salvar-conta">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Conversor: deixa qualquer fatura ou extrato no padrão data;descrição;valor -->
+  <dialog class="modal modal--largo" id="modal-converter">
+    <form class="modal__conteudo" method="dialog" id="form-converter">
+      <header>
+        <h2 class="modal__titulo">Converter documento</h2>
+        <p class="modal__texto">Transforma a fatura ou o extrato do seu banco no padrão do Órbita (data;descrição;valor). Confira a prévia, ajuste as colunas se precisar e baixe o CSV.</p>
+      </header>
+
+      <label class="soltar" id="conversor-area">
+        <input type="file" accept=".csv,.txt,.xlsx,.xls,.pdf" id="conversor-arquivo" hidden>
+        <span class="soltar__icone">⇄</span>
+        <span id="conversor-texto">Arraste o documento do banco aqui</span>
+        <small class="soltar__dica">PDF, XLSX ou CSV · lido só no seu navegador</small>
+      </label>
+
+      <div class="conversor" id="conversor-resultado" hidden>
+        <div class="conversor__colunas" id="conversor-colunas"></div>
+        <label class="conversor__inverter">
+          <input type="checkbox" id="conversor-inverter">
+          Os gastos vêm positivos no arquivo (inverter os sinais)
+        </label>
+        <p class="cartao__nota" id="conversor-resumo"></p>
+        <div class="conversor__previa">
+          <table class="tabela">
+            <thead><tr><th>Data</th><th>Descrição</th><th class="tabela__valor">Valor</th></tr></thead>
+            <tbody id="conversor-previa"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal__acoes">
+        <button class="botao botao--fantasma" value="fechar" formnovalidate>Fechar</button>
+        <button type="button" class="botao botao--primario" id="conversor-baixar" disabled>Baixar CSV padrão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status"></div>
+
+  <script src="api.js"></script>
+  <script src="leitor-de-extrato.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="conversor.js"></script>
+</body>
+</html>

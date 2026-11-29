@@ -1,0 +1,126 @@
+/* No celular a lateral vira uma gaveta que desliza da esquerda */
+.lateral {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(300px, 86vw);
+  height: 100dvh;
+  padding: 1.25rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--borda-forte);
+  background: rgb(18 10 32 / 0.97);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 360ms var(--ease-saida), visibility 360ms;
+}
+.lateral--aberta { transform: none; visibility: visible; }
+
+.lateral__cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.lateral__cabecalho .lateral__marca { margin-bottom: 0; }
+.lateral__fechar { width: 36px; height: 36px; border-radius: var(--raio); font-size: 1.5rem; line-height: 1; color: var(--texto-secundario); }
+.lateral__fechar:hover, .lateral__fechar:focus-visible { background: var(--superficie-elevada); color: var(--texto); outline: none; }
+
+.fundo-lateral { position: fixed; inset: 0; z-index: 25; background: rgb(5 2 12 / 0.6); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 360ms var(--ease-saida); }
+.fundo-lateral--visivel { opacity: 1; pointer-events: auto; }
+
+.barra-movel { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.barra-movel .lateral__marca { margin-bottom: 0; }
+.barra-movel__menu { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.8rem; border: 1px solid var(--borda-forte); border-radius: var(--raio); font-size: 0.8125rem; color: var(--texto-secundario); }
+.barra-movel__menu:active { transform: scale(0.97); }
+.barra-movel__icone, .barra-movel__icone::before, .barra-movel__icone::after { display: block; width: 14px; height: 1.5px; background: currentColor; }
+.barra-movel__icone { position: relative; }
+.barra-movel__icone::before, .barra-movel__icone::after { content: ""; position: absolute; left: 0; }
+.barra-movel__icone::before { top: -4.5px; }
+.barra-movel__icone::after { top: 4.5px; }
+
+.lateral__marca { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1.125rem; margin-bottom: 1rem; }
+
+.lateral__logo {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--lilas);
+  border-radius: 50%;
+  box-shadow: inset -6px 0 0 var(--violeta-escuro);
+}
+
+.lateral__titulo { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-apagado); }
+
+.lateral__contas { display: grid; gap: 0.375rem; }
+
+.conta {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  text-align: left;
+  transition: border-color var(--duracao), background var(--duracao), opacity var(--duracao);
+}
+
+.conta:hover { border-color: var(--borda-forte); background: var(--superficie-elevada); }
+.conta--desligada { opacity: 0.4; }
+.conta__cor { width: 8px; height: 28px; border-radius: 2px; }
+.conta__nome { font-weight: 500; line-height: 1.2; }
+.conta__tipo { display: block; font-size: 0.6875rem; color: var(--texto-apagado); }
+.conta__valor { font-size: 0.75rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+
+.lateral__meta { margin-top: auto; padding: 1rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); display: grid; gap: 0.5rem; }
+.lateral__meta-valor { font-size: 0.8125rem; color: var(--texto-secundario); }
+.lateral__meta-valor span:first-child { color: var(--texto); font-weight: 600; }
+.lateral__meta-topo { display: flex; justify-content: space-between; align-items: center; }
+.lateral__editar { padding: 0.15rem 0.45rem; border-radius: 2px; font-size: 0.6875rem; color: var(--texto-apagado); transition: background var(--duracao), color var(--duracao); }
+.lateral__editar:hover, .lateral__editar:focus-visible { background: var(--superficie-elevada); color: var(--lilas); outline: none; }
+#meta-limite { cursor: pointer; border-bottom: 1px dashed var(--borda-forte); }
+.lateral__meta-campo { width: 6.5rem; padding: 0.15rem 0.4rem; border: 1px solid var(--lilas); border-radius: 2px; background: var(--cor-de-fundo); font-variant-numeric: tabular-nums; }
+.lateral__meta-campo:focus { outline: none; box-shadow: 0 0 0 3px rgb(196 181 253 / 0.2); }
+.lateral__meta-periodo { font-size: 0.6875rem; color: var(--texto-apagado); margin-top: -0.25rem; }
+.lateral__apagar { align-self: center; padding: 0.3rem 0.6rem; border-radius: 2px; font-size: 0.6875rem; color: var(--texto-apagado); transition: color var(--duracao), background var(--duracao); }
+.lateral__apagar:hover, .lateral__apagar:focus-visible { color: var(--coral); background: rgb(255 122 144 / 0.08); outline: none; }
+.sem-dados .lateral__apagar { display: none; }
+.lateral__meta-dica { font-size: 0.75rem; color: var(--texto-apagado); }
+
+@media screen and (min-width: 1024px) {
+  .lateral {
+    position: sticky;
+    top: 0;
+    width: auto;
+    height: 100vh;
+    padding: 1.75rem 1.25rem;
+    border-right-color: var(--borda);
+    background: rgb(18 10 32 / 0.6);
+    backdrop-filter: blur(12px);
+    transform: none;
+    visibility: visible;
+  }
+  .lateral__fechar, .fundo-lateral, .barra-movel { display: none; }
+}
+
+/* Menu da conta */
+
+.menu {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+  background: rgb(27 16 48 / 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top;
+  transition: opacity 160ms var(--ease-saida), transform 160ms var(--ease-saida), visibility 160ms;
+}
+.menu--aberto { opacity: 1; visibility: visible; transform: none; }
+
+.menu__opcao { padding: 0.55rem 0.7rem; border-radius: 2px; text-align: left; font-size: 0.8125rem; color: var(--texto-secundario); transition: background var(--duracao), color var(--duracao); }
+.menu__opcao:hover, .menu__opcao:focus-visible { background: var(--superficie-elevada); color: var(--texto); outline: none; }
+.menu__opcao[data-acao="alternar"]:hover { color: var(--coral); }

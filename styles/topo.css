@@ -1,0 +1,16 @@
+.painel { padding: 1.25rem; max-width: 1440px; width: 100%; margin: 0 auto; }
+
+.topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.topo__sobrescrito { color: var(--texto-apagado); font-size: 0.75rem; text-transform: capitalize; }
+.topo__titulo { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.topo__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; }
+.topo__acoes .segmentado { grid-column: 1 / -1; }
+.topo__acoes .segmentado__opcao { flex: 1; white-space: nowrap; }
+.topo__acoes .botao { padding-inline: 0.6rem; font-size: 0.8125rem; }
+
+@media screen and (min-width: 1024px) {
+  .painel { padding: 2rem 2.5rem 3rem; }
+  .topo__titulo { font-size: 2rem; }
+  .topo__acoes { display: flex; flex-wrap: wrap; width: auto; }
+  .topo__acoes .botao { padding-inline: 1.1rem; font-size: inherit; }
+}

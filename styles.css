@@ -1,0 +1,78 @@
+@import url("styles/lateral.css");
+@import url("styles/topo.css");
+@import url("styles/heroi.css");
+@import url("styles/componentes.css");
+@import url("styles/cartoes.css");
+@import url("styles/graficos.css");
+@import url("styles/modal.css");
+@import url("styles/boas-vindas.css");
+
+/* Base Vesper adaptada: roxo profundo, violeta elétrico, menta para o que é bom */
+:root {
+  --cor-de-fundo: #0b0614;
+  --roxo-profundo: #170a2b;
+  --superficie: #120a20;
+  --superficie-elevada: #1b1030;
+  --borda: #2a1d42;
+  --borda-forte: #3d2b5e;
+
+  --texto: #f4f1fb;
+  --texto-secundario: #a79cbd;
+  --texto-apagado: #6d6285;
+
+  --violeta: #7c5cff;
+  --violeta-escuro: #582eff;
+  --lilas: #c4b5fd;
+  --menta: #6cf3a3;
+  --coral: #ff7a90;
+  --ambar: #ffc46b;
+
+  --fonte-principal: "Poppins", system-ui, sans-serif;
+  --raio: 4px;
+  --espaco: 1.25rem;
+
+  --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --duracao: 240ms;
+}
+
+body {
+  font-family: var(--fonte-principal);
+  background: var(--cor-de-fundo);
+  color: var(--texto);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  display: grid;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(40rem 28rem at 85% -10%, rgb(88 46 255 / 0.28), transparent 70%),
+    radial-gradient(30rem 24rem at 10% 110%, rgb(196 181 253 / 0.10), transparent 70%);
+  animation: respirar 14s ease-in-out infinite alternate;
+}
+
+@keyframes respirar { to { opacity: 0.55; transform: scale(1.06); } }
+
+.rotulo {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.revelar { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease-saida), transform 600ms var(--ease-saida); }
+.revelar--visivel { opacity: 1; transform: none; }
+
+@media screen and (min-width: 1024px) {
+  body { grid-template-columns: 260px 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .revelar { opacity: 1; transform: none; }
+}

@@ -1,0 +1,84 @@
+/* Rosca de categorias */
+.categorias { display: grid; gap: 1.5rem; align-items: center; }
+.rosca { width: 200px; margin: 0 auto; transform: rotate(-90deg); overflow: visible; }
+.rosca__fatia { fill: none; stroke-width: 14; transition: stroke-width var(--duracao) var(--ease-saida), opacity var(--duracao); }
+.rosca--focada .rosca__fatia { opacity: 0.2; }
+.rosca--focada .rosca__fatia--ativa { opacity: 1; stroke-width: 18; }
+
+.categorias__lista { display: grid; gap: 0.25rem; }
+.categoria { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 0.75rem; padding: 0.5rem 0.6rem; border-radius: var(--raio); transition: background var(--duracao); }
+.categoria:hover { background: var(--superficie-elevada); }
+.categoria__cor { width: 10px; height: 10px; border-radius: 2px; }
+.categoria__valor { font-variant-numeric: tabular-nums; font-weight: 500; }
+.variacao { font-size: 0.6875rem; min-width: 3.5rem; text-align: right; color: var(--menta); }
+.variacao--sobe { color: var(--coral); }
+
+/* Mapa de calor */
+.calor { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calor__dia-semana { font-size: 0.625rem; color: var(--texto-apagado); text-align: center; }
+.calor__celula { aspect-ratio: 1; border-radius: 2px; background: var(--borda); transition: transform 160ms var(--ease-saida); }
+.calor__celula:hover { transform: scale(1.18); outline: 1px solid var(--lilas); }
+.calor__celula--vazia { visibility: hidden; }
+.calor__celula[data-nivel="1"] { background: #2e1d55; }
+.calor__celula[data-nivel="2"] { background: #4a2f99; }
+.calor__celula[data-nivel="3"] { background: var(--violeta); }
+.calor__celula[data-nivel="4"] { background: var(--lilas); }
+
+/* Regra 50/30/20 */
+.regra { display: grid; gap: 1.1rem; }
+.regra__topo { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+.regra__nome { font-weight: 500; }
+.regra__nome small { display: block; font-weight: 400; font-size: 0.6875rem; color: var(--texto-apagado); }
+.regra__percentual { font-variant-numeric: tabular-nums; }
+.regra__percentual small { color: var(--texto-apagado); }
+.regra .barra { position: relative; overflow: visible; }
+.regra__alvo { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--texto); }
+
+/* Tendência */
+.tendencia { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; height: 200px; }
+.tendencia__mes { display: grid; grid-template-rows: 1fr auto; gap: 0.5rem; }
+.tendencia__barras { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.tendencia__barra { width: 40%; max-width: 22px; border-radius: 2px 2px 0 0; transform: scaleY(0); transform-origin: bottom; transition: transform 900ms var(--ease-saida); }
+.tendencia__barra--entrada { background: linear-gradient(180deg, var(--menta), rgb(108 243 163 / 0.15)); }
+.tendencia__barra--saida { background: linear-gradient(180deg, var(--violeta), rgb(124 92 255 / 0.15)); }
+.revelar--visivel .tendencia__barra { transform: scaleY(1); }
+.tendencia__rotulo { text-align: center; font-size: 0.6875rem; color: var(--texto-apagado); text-transform: capitalize; }
+.tendencia__mes--atual .tendencia__rotulo { color: var(--texto); }
+
+.legenda { display: flex; align-items: center; gap: 0.4rem; font-size: 0.6875rem; color: var(--texto-secundario); }
+.legenda__ponto { width: 8px; height: 8px; border-radius: 2px; background: var(--violeta); margin-left: 0.5rem; }
+.legenda__ponto--entrada { background: var(--menta); }
+
+@media screen and (min-width: 1024px) {
+  .categorias { grid-template-columns: 220px 1fr; }
+}
+
+/* Dica do mapa de calor */
+.cartao:has(.dica) { position: relative; }
+.calor__celula:focus-visible { outline: 2px solid var(--lilas); outline-offset: 1px; }
+
+.dica {
+  position: absolute;
+  z-index: 5;
+  width: 240px;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio);
+  background: rgb(27 16 48 / 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+  transition: opacity 160ms var(--ease-saida), transform 160ms var(--ease-saida), left 160ms var(--ease-saida), top 160ms var(--ease-saida);
+}
+.dica--visivel { opacity: 1; transform: none; }
+
+.dica__data { font-size: 0.6875rem; color: var(--texto-apagado); }
+.dica__data::first-letter { text-transform: uppercase; }
+.dica__total { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.dica__resumo { font-size: 0.75rem; color: var(--menta); }
+.dica__resumo--alto { color: var(--coral); }
+.dica__lista { display: grid; gap: 0.35rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--borda-forte); font-size: 0.75rem; }
+.dica__item { display: flex; justify-content: space-between; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.dica__mais { color: var(--texto-apagado); font-size: 0.6875rem; }
